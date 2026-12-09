@@ -2,7 +2,7 @@
 
 [![crates.io](https://img.shields.io/crates/v/ads1x1x.svg)](https://crates.io/crates/ads1x1x)
 [![Docs](https://docs.rs/ads1x1x/badge.svg)](https://docs.rs/ads1x1x)
-![Minimum Supported Rust Version](https://img.shields.io/badge/rustc-1.62+-blue.svg)
+![Minimum Supported Rust Version](https://img.shields.io/badge/rustc-1.75+-blue.svg)
 [![Build Status](https://github.com/eldruin/ads1x1x-rs/workflows/Build/badge.svg)](https://github.com/eldruin/ads1x1x-rs/actions?query=workflow%3ABuild)
 [![Coverage Status](https://coveralls.io/repos/github/eldruin/ads1x1x-rs/badge.svg?branch=master)](https://coveralls.io/github/eldruin/ads1x1x-rs?branch=master)
 
@@ -91,6 +91,10 @@ fn main() {
     let _dev = adc.destroy_ads1013();
 }
 ```
+
+Async support can be enabled with the `async` feature, for example:
+`cargo build --features async`. Every method talking to the device is then
+`async`.
 
 ## Support
 

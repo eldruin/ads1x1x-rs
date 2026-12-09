@@ -85,6 +85,8 @@
 //! ## Creating a Driver Instance for an ADS1013
 //!
 //! ```no_run
+//! # #[cfg(not(feature = "async"))]
+//! # {
 //! use linux_embedded_hal::I2cdev;
 //! use ads1x1x::{Ads1x1x, TargetAddr};
 //!
@@ -94,21 +96,27 @@
 //!
 //! // get the I2C device back
 //! let dev = adc.destroy_ads1013();
+//! # }
 //! ```
 //!
 //! ## Creating a driver instance for an ADS1013 with the ADDR pin connected to SDA.
 //!
 //! ```no_run
+//! # #[cfg(not(feature = "async"))]
+//! # {
 //! use linux_embedded_hal::I2cdev;
 //! use ads1x1x::{Ads1x1x, TargetAddr};
 //!
 //! let dev = I2cdev::new("/dev/i2c-1").unwrap();
 //! let adc = Ads1x1x::new_ads1013(dev, TargetAddr::Sda);
+//! # }
 //! ```
 //!
 //! ## Taking a One-Shot Measurement
 //!
 //! ```no_run
+//! # #[cfg(not(feature = "async"))]
+//! # {
 //! use ads1x1x::{channel, Ads1x1x, TargetAddr};
 //! use linux_embedded_hal::I2cdev;
 //! use nb::block;
@@ -118,6 +126,7 @@
 //! let measurement = block!(adc.read(channel::DifferentialA0A1)).unwrap();
 //! println!("Measurement: {}", measurement);
 //! let _dev = adc.destroy_ads1013(); // get I2C device back
+//! # }
 //! ```
 //!
 //! ## Changing to Continuous Conversion Mode and Reading the Last Measurement
@@ -126,6 +135,8 @@
 //! In this case, you can retrieve the unchanged device from the error type.
 //!
 //! ```no_run
+//! # #[cfg(not(feature = "async"))]
+//! # {
 //! use linux_embedded_hal::I2cdev;
 //! use ads1x1x::{Ads1x1x, ModeChangeError, TargetAddr};
 //!
@@ -140,6 +151,7 @@
 //!         // ...
 //!     }
 //! }
+//! # }
 //! ```
 //!
 //!
@@ -148,12 +160,15 @@
 //! For 16-bit devices, the available data rates are given by `DataRate16Bit`.
 //!
 //! ```no_run
+//! # #[cfg(not(feature = "async"))]
+//! # {
 //! use linux_embedded_hal::I2cdev;
 //! use ads1x1x::{Ads1x1x, DataRate16Bit, TargetAddr};
 //!
 //! let dev = I2cdev::new("/dev/i2c-1").unwrap();
 //! let mut adc = Ads1x1x::new_ads1115(dev, TargetAddr::default());
 //! adc.set_data_rate(DataRate16Bit::Sps860).unwrap();
+//! # }
 //! ```
 //!
 //! ## Configuring the Comparator
@@ -165,6 +180,8 @@
 //! the controller.
 //!
 //! ```no_run
+//! # #[cfg(not(feature = "async"))]
+//! # {
 //! use linux_embedded_hal::I2cdev;
 //! use ads1x1x::{
 //!     Ads1x1x, TargetAddr, ComparatorQueue, ComparatorPolarity,
@@ -181,6 +198,7 @@
 //! adc.set_low_threshold_raw(-1500).unwrap();
 //! adc.set_high_threshold_raw(1500).unwrap();
 //! adc.set_comparator_latching(ComparatorLatching::Latching).unwrap();
+//! # }
 //! ```
 #![deny(unsafe_code)]
 #![deny(missing_docs)]
