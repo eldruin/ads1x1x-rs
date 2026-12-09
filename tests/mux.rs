@@ -1,6 +1,5 @@
 use ads1x1x::channel;
 use embedded_hal_mock::eh1::i2c::Transaction as I2cTrans;
-use nb::block;
 
 mod common;
 use crate::common::{
@@ -13,8 +12,11 @@ macro_rules! mux_test {
         mod $name {
             use super::*;
 
-            #[test]
-            fn can_read() {
+            #[maybe_async_cfg::maybe(
+                sync(cfg(not(feature = "async")), test),
+                async(feature = "async", tokio::test)
+            )]
+            async fn can_read() {
                 let default_config = Config::default();
                 let config = Config::default().with_high(BF::OS).with_high($config_bits);
                 let transactions = [
@@ -32,13 +34,22 @@ macro_rules! mux_test {
                     I2cTrans::write_read(DEV_ADDR, vec![Register::CONVERSION], vec![0x80, 0x00]),
                 ];
                 let mut dev = new(&transactions);
-                let measurement = block!(dev.read(channel::$CS)).unwrap();
+                let measurement = loop {
+                    match dev.read(channel::$CS).await {
+                        Err(nb::Error::WouldBlock) => {}
+                        result => break result,
+                    }
+                }
+                .unwrap();
                 assert_eq!(-2048, measurement);
                 destroy(dev);
             }
 
-            #[test]
-            fn read_then_read_different_triggers_new_measurement() {
+            #[maybe_async_cfg::maybe(
+                sync(cfg(not(feature = "async")), test),
+                async(feature = "async", tokio::test)
+            )]
+            async fn read_then_read_different_triggers_new_measurement() {
                 let default_config = Config::default();
                 let config = Config::default().with_high(BF::OS).with_high($config_bits);
                 let other_config = Config::default().with_high($other_config_bits);
@@ -66,14 +77,24 @@ macro_rules! mux_test {
                     I2cTrans::write_read(DEV_ADDR, vec![Register::CONVERSION], vec![0x80, 0x00]),
                 ];
                 let mut dev = new(&transactions);
-                assert_would_block!(dev.read(channel::$CS));
-                let measurement = block!(dev.read(channel::$other_CS)).unwrap();
+                let result = dev.read(channel::$CS).await;
+                assert_would_block!(result);
+                let measurement = loop {
+                    match dev.read(channel::$other_CS).await {
+                        Err(nb::Error::WouldBlock) => {}
+                        result => break result,
+                    }
+                }
+                .unwrap();
                 assert_eq!(-2048, measurement);
                 destroy(dev);
             }
 
-            #[test]
-            fn continuous_can_select_channel() {
+            #[maybe_async_cfg::maybe(
+                sync(cfg(not(feature = "async")), test),
+                async(feature = "async", tokio::test)
+            )]
+            async fn continuous_can_select_channel() {
                 let config1 = Config::default().with_low(BF::OP_MODE);
                 let config2 = config1.with_high($config_bits);
                 let transactions = [
@@ -87,8 +108,8 @@ macro_rules! mux_test {
                     ),
                 ];
                 let dev = new(&transactions);
-                let mut dev = dev.into_continuous().ok().unwrap();
-                dev.select_channel(channel::$CS).unwrap();
+                let mut dev = dev.into_continuous().await.ok().unwrap();
+                dev.select_channel(channel::$CS).await.unwrap();
                 destroy(dev);
             }
         }
