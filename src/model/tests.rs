@@ -97,6 +97,27 @@ fn pointer_kept_between_reads() {
 }
 
 #[test]
+fn accessors_and_bytes_outside_a_transfer() {
+    let mut device = Ads1x1x::new(Variant::Ads1014, 0x4A);
+    assert_eq!(device.variant(), Variant::Ads1014);
+    device.set_input(0, 1.0);
+    one_shot(&mut device, 0, 3);
+    device.advance(POWER_UP + T860);
+    assert_eq!(device.conversion_register(), 16_000);
+    // Outside a transfer, a byte written is not acknowledged and a byte read is FFh.
+    assert!(!I2cTarget::write(&mut device, CONFIG));
+    assert_eq!(I2cTarget::read(&mut device, true), 0xFF);
+    // So is a byte read in a write transfer, or written in a read transfer.
+    assert!(device.start(false));
+    assert_eq!(I2cTarget::read(&mut device, true), 0xFF);
+    device.stop();
+    assert!(device.start(true));
+    assert!(!I2cTarget::write(&mut device, CONFIG));
+    device.stop();
+    assert_eq!(read_reg(&mut device, CONFIG), OS | config(0, 2, true, 7, 3));
+}
+
+#[test]
 fn other_addresses_not_acknowledged() {
     let mut device = Ads1x1x::new(Variant::Ads1115, 0x4B);
     assert_eq!(device.address(), 0x4B);
