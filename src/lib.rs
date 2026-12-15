@@ -21,6 +21,9 @@
 //!     - Set the comparator queue. See: [`set_comparator_queue()`].
 //!     - Disable the comparator. See: [`disable_comparator()`].
 //!
+//! With the `model` feature (Rust 1.81 or later), [`model::Ads1x1x`] is a model of the devices
+//! as an I2C target, for emulators and tests.
+//!
 //! [`into_continuous()`]: struct.Ads1x1x.html#method.into_continuous
 //! [read_os]: struct.Ads1x1x.html#method.read-1
 //! [`start()`]: struct.Ads1x1x.html#method.start
@@ -228,6 +231,8 @@ pub use crate::types::{
     mode, Ads1x1x, ComparatorLatching, ComparatorMode, ComparatorPolarity, ComparatorQueue,
     DataRate12Bit, DataRate16Bit, Error, FullScaleRange, ModeChangeError, TargetAddr,
 };
+#[cfg(feature = "model")]
+pub mod model;
 
 mod private {
     use super::{ic, Ads1x1x};
