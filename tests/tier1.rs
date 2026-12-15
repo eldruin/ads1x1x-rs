@@ -1,4 +1,5 @@
-use ads1x1x::{channel, DataRate12Bit, DataRate16Bit};
+use ads1x1x::{channel, DataRate12Bit, DataRate16Bit, ModeChangeError};
+use embedded_hal::i2c::ErrorKind;
 use embedded_hal_mock::eh1::i2c::Transaction as I2cTrans;
 use nb::block;
 
@@ -293,4 +294,42 @@ fn can_convert_to_one_shot() {
     let dev = dev.into_continuous().ok().unwrap();
     let dev = dev.into_one_shot().ok().unwrap();
     destroy_ads1013(dev);
+}
+
+#[test]
+fn returns_device_when_conversion_to_continuous_fails() {
+    let config = Config::default().with_low(BF::OP_MODE);
+    let transactions =
+        [
+            I2cTrans::write(DEV_ADDR, vec![Register::CONFIG, config.msb(), config.lsb()])
+                .with_error(ErrorKind::Other),
+        ];
+    let dev = new_ads1013(&transactions);
+    match dev.into_continuous() {
+        Err(ModeChangeError::I2C(ErrorKind::Other, dev)) => destroy_ads1013(dev),
+        _ => panic!("expected an I2C error"),
+    }
+}
+
+#[test]
+fn returns_device_when_conversion_to_one_shot_fails() {
+    let config_cont = Config::default().with_low(BF::OP_MODE);
+    let config_os = Config::default();
+    let transactions = [
+        I2cTrans::write(
+            DEV_ADDR,
+            vec![Register::CONFIG, config_cont.msb(), config_cont.lsb()],
+        ),
+        I2cTrans::write(
+            DEV_ADDR,
+            vec![Register::CONFIG, config_os.msb(), config_os.lsb()],
+        )
+        .with_error(ErrorKind::Other),
+    ];
+    let dev = new_ads1013(&transactions);
+    let dev = dev.into_continuous().ok().unwrap();
+    match dev.into_one_shot() {
+        Err(ModeChangeError::I2C(ErrorKind::Other, dev)) => destroy_ads1013(dev),
+        _ => panic!("expected an I2C error"),
+    }
 }
