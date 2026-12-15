@@ -32,7 +32,7 @@ macro_rules! measure_tests {
 
             #[test]
             fn can_measure() {
-                let default_config = Config::default();
+                let default_config = Config::default().with_high(BF::OS);
                 let config_with_os = Config::default().with_high(BF::OS);
                 let transactions = [
                     I2cTrans::write_read(

@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 <!-- next-header -->
 ## [Unreleased] - ReleaseDate
 
+### Fixed
+- In one-shot mode, setting the data rate, the full-scale range or the comparator no longer starts a conversion.
+
 ## [0.3.0] - 2025-01-14
 
 ### Changed
