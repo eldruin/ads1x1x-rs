@@ -62,7 +62,7 @@ impl Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { bits: 0x8583 }
+        Config { bits: 0x0583 }
     }
 }
 

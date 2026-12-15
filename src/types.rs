@@ -216,7 +216,8 @@ impl Config {
 
 impl Default for Config {
     fn default() -> Self {
-        Config { bits: 0x8583 }
+        // The power-up value without OS, which starts a conversion when written as 1.
+        Config { bits: 0x0583 }
     }
 }
 
