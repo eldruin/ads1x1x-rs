@@ -68,6 +68,7 @@ jobs:
           components: clippy
 
       - run: cargo clippy --all-targets
+      - run: cargo clippy --all-targets --features model
 
   test:
     name: Tests
@@ -86,6 +87,9 @@ jobs:
 
       - name: Test
         run: cargo test --target=${{ matrix.TARGET }}
+
+      - name: Test the model
+        run: cargo test --target=${{ matrix.TARGET }} --features model
 
       - name: Build examples
         run: cargo build --target=${{ matrix.TARGET }} --examples

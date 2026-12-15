@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 <!-- next-header -->
 ## [Unreleased] - ReleaseDate
 
+### Added
+- `model` feature: `model::Ads1x1x`, a model of the devices as an I2C target for emulators and tests (Rust 1.81 or later).
+
 ## [0.3.0] - 2025-01-14
 
 ### Changed

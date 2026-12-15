@@ -29,6 +29,12 @@ This driver allows you to:
     - Set the comparator queue. See: `set_comparator_queue()`.
     - Disable the comparator. See: `disable_comparator()`.
 
+With the `model` feature (Rust 1.81 or later), `model::Ads1x1x` is a model of
+the devices as an [`i2c-target`] target, for emulators and tests: registers,
+conversions in time, the comparator and the ALERT/RDY pin.
+
+[`i2c-target`]: https://crates.io/crates/i2c-target
+
 ## The devices
 
 The devices are precision, low power, 12/16-bit analog-to-digital
